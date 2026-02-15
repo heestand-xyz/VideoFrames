@@ -45,7 +45,7 @@ public struct VideoInfo: Sendable {
         try await self.init(asset: asset)
     }
     init(asset: AVAsset) async throws {
-        guard let track: AVAssetTrack = try await asset.load(.tracks).first else {
+        guard let track: AVAssetTrack = try await asset.loadTracks(withMediaType: .video).first else {
             throw VideoFramesError.videoInfo("Video asset track not found.")
         }
         duration = try await CMTimeGetSeconds(asset.load(.duration))
