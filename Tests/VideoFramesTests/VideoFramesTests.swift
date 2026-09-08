@@ -1,56 +1,44 @@
 import XCTest
 @testable import VideoFrames
+#if os(macOS)
+import AppKit
 
 final class VideoFramesTests: XCTestCase {
-    
-    var repoURL: URL!
-    var videoURL: URL!
-    
-    override func setUp() {
-        #if os(macOS)
-        if #available(OSX 10.12, *) {
-            repoURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Code/Frameworks/Development/VideoFrames")
-        }
-        #endif
-        videoURL = repoURL.appendingPathComponent("Resources/Count.mov")
-        XCTAssert(FileManager.default.fileExists(atPath: videoURL.path))
-    }
-    
-    #if os(macOS)
-    
-//    func testConvertVideoToFramesAsync() {
-//        let expectation = self.expectation(description: "Render")
-//        var frames: [Int] = []
-//        try! convertVideoToFramesAsync(from: videoURL, frame: { image, index in
-//            frames.append(index)
-//            print("render", index)
-//        }) { result in
-//            switch result {
-//            case .success:
-//                break
-//            case .failure(let error):
-//                XCTFail(error.localizedDescription)
-//            }
-//            expectation.fulfill()
-//        }
-//        waitForExpectations(timeout: 1, handler: nil)
-//        print(frames)
-//        XCTAssertEqual(frames.count, 100)
-//    }
-    
-    func testConvertVideoToFrames() {
-        let frames: [NSImage] = try! convertVideoToFrames(from: videoURL)
-        XCTAssertEqual(frames.count, 100)
-    }
 
-    static var allTests = [
-        ("testConvertVideoToFrames", testConvertVideoToFrames),
-    ]
-    
-    #else
-    
-    static var allTests: [(String, () -> ())] = []
-    
-    #endif
-    
+    func testConvertVideoToFrames() async throws {
+        let frameCount = 100
+        let size = CGSize(width: 16, height: 16)
+        let context = try XCTUnwrap(CGContext(
+            data: nil,
+            width: Int(size.width),
+            height: Int(size.height),
+            bitsPerComponent: 8,
+            bytesPerRow: Int(size.width) * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.setFillColor(CGColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 1.0))
+        context.fill(CGRect(origin: .zero, size: size))
+        let image = NSImage(cgImage: try XCTUnwrap(context.makeImage()), size: size)
+        let videoURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("VideoFramesTests-\(UUID().uuidString).mov")
+        defer {
+            do {
+                try FileManager.default.removeItem(at: videoURL)
+            } catch {
+                XCTFail("Could not remove video fixture: \(error)")
+            }
+        }
+
+        try await convertFramesToVideo(
+            images: Array(repeating: image, count: frameCount),
+            fps: 25,
+            url: videoURL
+        )
+        let frames: [NSImage] = try await convertVideoToFrames(from: videoURL)
+
+        XCTAssertEqual(frames.count, frameCount)
+        XCTAssertTrue(frames.allSatisfy { $0.size == size })
+    }
 }
+#endif
