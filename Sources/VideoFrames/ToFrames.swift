@@ -141,6 +141,8 @@ func getFrame(at time: CMTime, info: VideoInfo, with generator: AVAssetImageGene
     return image
 }
 
+#if !os(tvOS)
+/// Extracts both eye images from a stereoscopic video frame.
 @available(iOS 17.0, tvOS 17.0, macOS 14.0, visionOS 1.0, *)
 public func stereoscopicVideoFrame(at frameIndex: Int, from url: URL, info: VideoInfo? = nil) async throws -> (left: _Image, right: _Image) {
     let info: VideoInfo = if let info {
@@ -243,3 +245,4 @@ private func videoLayerIDs(for videoTrack: AVAssetTrack) async throws -> [Int64]
     }
     return tags
 }
+#endif
