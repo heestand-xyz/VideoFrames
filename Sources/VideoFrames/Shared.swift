@@ -1,3 +1,4 @@
+import Foundation
 #if os(macOS)
 import Cocoa
 #else
@@ -22,10 +23,24 @@ public struct VideoFrame: @unchecked Sendable {
     }
 }
 
-public enum VideoFramesError: Error {
+public enum VideoFramesError: LocalizedError {
     case videoNotFound
     case framePixelBuffer(String)
     case videoInfo(String)
+
+    public var errorDescription: String? {
+        if #available(macOS 13, iOS 16, tvOS 16, watchOS 9, *) {
+            return String(localized: localizedStringResource)
+        }
+        return switch self {
+        case .videoNotFound:
+            String(localized: "error.video.videoNotFound", defaultValue: "The video was not found.", bundle: .module)
+        case .framePixelBuffer(let detail):
+            String(localized: "error.video.framePixelBuffer", defaultValue: "The frame pixel buffer could not be created. \(detail)", bundle: .module)
+        case .videoInfo(let detail):
+            String(localized: "error.video.videoInfo", defaultValue: "The video information could not be read. \(detail)", bundle: .module)
+        }
+    }
 }
 
 public struct VideoInfo: Sendable {
@@ -46,7 +61,7 @@ public struct VideoInfo: Sendable {
     }
     init(asset: AVAsset) async throws {
         guard let track: AVAssetTrack = try await asset.loadTracks(withMediaType: .video).first else {
-            throw VideoFramesError.videoInfo("Video asset track not found.")
+            throw VideoFramesError.videoInfo(String(localized: "error.videoInfo.missingTrack", defaultValue: "The video track was not found.", bundle: .module))
         }
         duration = try await CMTimeGetSeconds(asset.load(.duration))
         fps = try await Double(track.load(.nominalFrameRate))
@@ -130,5 +145,22 @@ public func logBar(at index: Int, count: Int, from date: Date, length: Int = 50,
         fflush(stdout)
     } else {
         print(msg)
+    }
+}
+
+// MARK: - Localized String Resource
+
+@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+extension VideoFramesError: CustomLocalizedStringResourceConvertible {
+    public var localizedStringResource: LocalizedStringResource {
+        let catalog: LocalizedStringResource.BundleDescription = .atURL(Bundle.module.bundleURL)
+        return switch self {
+        case .videoNotFound:
+            .init("error.video.videoNotFound", defaultValue: "The video was not found.", bundle: catalog)
+        case .framePixelBuffer(let detail):
+            .init("error.video.framePixelBuffer", defaultValue: "The frame pixel buffer could not be created. \(detail)", bundle: catalog)
+        case .videoInfo(let detail):
+            .init("error.video.videoInfo", defaultValue: "The video information could not be read. \(detail)", bundle: catalog)
+        }
     }
 }

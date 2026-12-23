@@ -86,16 +86,20 @@ enum VideoFrameError: LocalizedError {
     case videoTimeOutOfBounds(time: TimeInterval, duration: TimeInterval)
     case videoInfoIsNotStereoscopic
     case failedToLoadSteroscopicVideoFrame(code: Int)
+
     var errorDescription: String? {
-        switch self {
+        if #available(macOS 13, iOS 16, tvOS 16, watchOS 9, *) {
+            return String(localized: localizedStringResource)
+        }
+        return switch self {
         case .videoFrameIndexOutOfBounds(let frameIndex, let frameCount, let frameRate):
-            "Video Frames - Video Frame Index Out of Bounds (Frame Index: \(frameIndex), Frame Count: \(frameCount), Frame Rate: \(frameRate))"
+            String(localized: "error.frame.videoFrameIndexOutOfBounds", defaultValue: "Frame index \(String(frameIndex)) is out of bounds for \(String(frameCount)) frames at \(String(frameRate)) fps.", bundle: .module)
         case .videoTimeOutOfBounds(let time, let duration):
-            "Video Frames - Video Time Out of Bounds (Time: \(time), Duration: \(duration))"
+            String(localized: "error.frame.videoTimeOutOfBounds", defaultValue: "The time of \(String(time)) seconds is outside the video duration of \(String(duration)) seconds.", bundle: .module)
         case .videoInfoIsNotStereoscopic:
-            "Video Frames - Video Info is Not Stereoscopic"
+            String(localized: "error.frame.videoInfoIsNotStereoscopic", defaultValue: "The video is not stereoscopic.", bundle: .module)
         case .failedToLoadSteroscopicVideoFrame(let code):
-            "Video Frames - Failed to Load Stereoscopic Video Frame with Code: \(code)"
+            String(localized: "error.frame.failedToLoadSteroscopicVideoFrame", defaultValue: "The stereoscopic video frame could not be loaded (code \(String(code))).", bundle: .module)
         }
     }
 }
@@ -246,3 +250,22 @@ private func videoLayerIDs(for videoTrack: AVAssetTrack) async throws -> [Int64]
     return tags
 }
 #endif
+
+// MARK: - Localized String Resource
+
+@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+extension VideoFrameError: CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource {
+        let catalog: LocalizedStringResource.BundleDescription = .atURL(Bundle.module.bundleURL)
+        return switch self {
+        case .videoFrameIndexOutOfBounds(let frameIndex, let frameCount, let frameRate):
+            .init("error.frame.videoFrameIndexOutOfBounds", defaultValue: "Frame index \(String(frameIndex)) is out of bounds for \(String(frameCount)) frames at \(String(frameRate)) fps.", bundle: catalog)
+        case .videoTimeOutOfBounds(let time, let duration):
+            .init("error.frame.videoTimeOutOfBounds", defaultValue: "The time of \(String(time)) seconds is outside the video duration of \(String(duration)) seconds.", bundle: catalog)
+        case .videoInfoIsNotStereoscopic:
+            .init("error.frame.videoInfoIsNotStereoscopic", defaultValue: "The video is not stereoscopic.", bundle: catalog)
+        case .failedToLoadSteroscopicVideoFrame(let code):
+            .init("error.frame.failedToLoadSteroscopicVideoFrame", defaultValue: "The stereoscopic video frame could not be loaded (code \(String(code))).", bundle: catalog)
+        }
+    }
+}

@@ -1,0 +1,227 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "error.frame.failedToLoadSteroscopicVideoFrame" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stereoscopic video frame could not be loaded (code %@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ステレオ映像のフレームを読み込めませんでした（コード%@）。"
+          }
+        }
+      }
+    },
+    "error.frame.videoFrameIndexOutOfBounds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame index %@ is out of bounds for %@ frames at %@ fps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレームインデックス%@は範囲外です（全%@フレーム、%@ fps）。"
+          }
+        }
+      }
+    },
+    "error.frame.videoInfoIsNotStereoscopic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video is not stereoscopic."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビデオはステレオ映像ではありません。"
+          }
+        }
+      }
+    },
+    "error.frame.videoTimeOutOfBounds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time of %@ seconds is outside the video duration of %@ seconds."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定時刻の%@秒はビデオの再生時間（%@秒）の範囲外です。"
+          }
+        }
+      }
+    },
+    "error.pixelBuffer.cgImageNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CGImage was not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CGImageが見つかりませんでした。"
+          }
+        }
+      }
+    },
+    "error.pixelBuffer.contextFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The graphics context could not be created."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グラフィックスコンテキストを作成できませんでした。"
+          }
+        }
+      }
+    },
+    "error.pixelBuffer.creationFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CVPixelBufferCreate failed with status %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CVPixelBufferCreateがステータス%@で失敗しました。"
+          }
+        }
+      }
+    },
+    "error.pixelBuffer.lockFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CVPixelBufferLockBaseAddress failed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CVPixelBufferLockBaseAddressが失敗しました。"
+          }
+        }
+      }
+    },
+    "error.toVideo.notReadyForMoreMediaData" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video writer is not ready for more media data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオの書き出し処理で追加のメディアデータを受け取る準備ができていません。"
+          }
+        }
+      }
+    },
+    "error.video.framePixelBuffer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The frame pixel buffer could not be created. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フレームのピクセルバッファを作成できませんでした。%@"
+          }
+        }
+      }
+    },
+    "error.video.videoInfo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video information could not be read. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオ情報を読み込めませんでした。%@"
+          }
+        }
+      }
+    },
+    "error.video.videoNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video was not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオが見つかりませんでした。"
+          }
+        }
+      }
+    },
+    "error.videoInfo.missingTrack" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video track was not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオトラックが見つかりませんでした。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

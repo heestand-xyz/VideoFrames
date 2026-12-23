@@ -8,13 +8,14 @@ import UIKit
 
 public enum ToVideoError: String, LocalizedError {
     case notReadyForMoreMediaData
-}
 
-extension ToVideoError {
     public var errorDescription: String? {
-        switch self {
+        if #available(macOS 13, iOS 16, tvOS 16, watchOS 9, *) {
+            return String(localized: localizedStringResource)
+        }
+        return switch self {
         case .notReadyForMoreMediaData:
-            "Not ready for more media data."
+            String(localized: "error.toVideo.notReadyForMoreMediaData", defaultValue: "The video writer is not ready for more media data.", bundle: .module)
         }
     }
 }
@@ -171,11 +172,11 @@ public func convertFramesToVideo(
 func getPixelBuffer(from image: _Image) throws -> CVPixelBuffer {
     #if os(macOS)
     guard let cgImage: CGImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
-        throw VideoFramesError.framePixelBuffer("CGImage Not Found")
+        throw VideoFramesError.framePixelBuffer(String(localized: "error.pixelBuffer.cgImageNotFound", defaultValue: "The CGImage was not found.", bundle: .module))
     }
     #else
     guard let cgImage: CGImage = image.cgImage else {
-        throw VideoFramesError.framePixelBuffer("CGImage Not Found")
+        throw VideoFramesError.framePixelBuffer(String(localized: "error.pixelBuffer.cgImageNotFound", defaultValue: "The CGImage was not found.", bundle: .module))
     }
     #endif
     return try getPixelBuffer(from: cgImage)
@@ -199,11 +200,11 @@ func getPixelBuffer(from cgImage: CGImage) throws -> CVPixelBuffer {
                                      attrs as CFDictionary,
                                      &maybePixelBuffer)
     guard status == kCVReturnSuccess, let pixelBuffer = maybePixelBuffer else {
-        throw VideoFramesError.framePixelBuffer("CVPixelBufferCreate failed with status \(status)")
+        throw VideoFramesError.framePixelBuffer(String(localized: "error.pixelBuffer.creationFailed", defaultValue: "CVPixelBufferCreate failed with status \(String(status)).", bundle: .module))
     }
     let flags = CVPixelBufferLockFlags(rawValue: 0)
     guard kCVReturnSuccess == CVPixelBufferLockBaseAddress(pixelBuffer, flags) else {
-        throw VideoFramesError.framePixelBuffer("CVPixelBufferLockBaseAddress failed.")
+        throw VideoFramesError.framePixelBuffer(String(localized: "error.pixelBuffer.lockFailed", defaultValue: "CVPixelBufferLockBaseAddress failed.", bundle: .module))
     }
     defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, flags) }
     guard let context = CGContext(data: CVPixelBufferGetBaseAddress(pixelBuffer),
@@ -213,8 +214,21 @@ func getPixelBuffer(from cgImage: CGImage) throws -> CVPixelBuffer {
                                   bytesPerRow: CVPixelBufferGetBytesPerRow(pixelBuffer),
                                   space: colorSpace,
                                   bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue) else {
-        throw VideoFramesError.framePixelBuffer("Context failed to be created.")
+        throw VideoFramesError.framePixelBuffer(String(localized: "error.pixelBuffer.contextFailed", defaultValue: "The graphics context could not be created.", bundle: .module))
     }
     context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
     return pixelBuffer
+}
+
+// MARK: - Localized String Resource
+
+@available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+extension ToVideoError: CustomLocalizedStringResourceConvertible {
+    public var localizedStringResource: LocalizedStringResource {
+        let catalog: LocalizedStringResource.BundleDescription = .atURL(Bundle.module.bundleURL)
+        return switch self {
+        case .notReadyForMoreMediaData:
+            .init("error.toVideo.notReadyForMoreMediaData", defaultValue: "The video writer is not ready for more media data.", bundle: catalog)
+        }
+    }
 }
